@@ -23,13 +23,13 @@
           "version": "0.1.1",
           "publishTimestamp": 1795837071,
           "source": { "type": "npm" },
-          "engines": { "dsh": ">=0.2.2-rc.5" }
+          "engines": { "dsh": ">=0.2.2-rc.5 <0.3.0-0" }
         },
         {
           "version": "0.1.0",
           "publishTimestamp": 1795527863,
           "source": { "type": "npm" },
-          "engines": { "dsh": ">=0.2.2-rc.5" }
+          "engines": { "dsh": ">=0.2.2-rc.5 <0.3.0-0" }
         }
       ]
     }
