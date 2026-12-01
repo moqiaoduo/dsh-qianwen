@@ -32,7 +32,3 @@ dsh plugin --profile web add dsh-qianwen
 - 登录令牌有效期固定 48 小时且无 refresh token，过期后需在设置页重新登录。
 - 目录只含文本进/文本出的对话模型，不含图片/视频生成模型。
 - 默认思考强度按通道记忆，不按单个模型记忆。
-
-## 索引
-
-仓库根的 `market-index.json` 是一份 DSH format 1 索引样例；自建索引源时在「插件 → 发现 → 索引源」添加其托管 URL 即可。
