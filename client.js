@@ -179,6 +179,7 @@ window.__ModuleLoader__.load({
       'settings.effortLow': '低',
       'settings.effortMedium': '中',
       'settings.effortHigh': '高',
+      'settings.effortMax': '最高',
       'settings.rememberEffort': '记住选择器里的强度',
       'settings.rememberEffortNote': '把选择器里换的档位记为该通道默认',
       'models.countEnabled': '启用 {on} / 共 {n} 个',
@@ -344,6 +345,7 @@ window.__ModuleLoader__.load({
       'settings.effortLow': 'Low',
       'settings.effortMedium': 'Medium',
       'settings.effortHigh': 'High',
+      'settings.effortMax': 'Max',
       'settings.rememberEffort': 'Remember the picker level',
       'settings.rememberEffortNote': 'Adopt picker changes as the route default',
       'models.countEnabled': '{on} of {n} enabled',
@@ -1725,6 +1727,7 @@ window.__ModuleLoader__.load({
                       h('option', { value: 'low' }, tr('settings.effortLow')),
                       h('option', { value: 'medium' }, tr('settings.effortMedium')),
                       h('option', { value: 'high' }, tr('settings.effortHigh')),
+                      h('option', { value: 'max' }, tr('settings.effortMax')),
                     ),
                   ),
                   h(

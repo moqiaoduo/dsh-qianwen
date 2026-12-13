@@ -233,8 +233,15 @@ function settingsService(ctx) {
   }
 }
 
-/** Thinking levels this plugin offers, in ascending order. */
-const EFFORTS = ['off', 'low', 'medium', 'high']
+/** Thinking levels this plugin offers, in ascending order.
+ *
+ * `max` is on the list because DeepSeek's v4 family publishes it as a real rung
+ * and the endpoint honours it (`deepseek-v4.1-flash` thinks at `max` far longer
+ * than at `high`). A model that does not offer it still hides it: the adapter
+ * drops a route default the model cannot take, and the picker only lists what
+ * the model declares.
+ */
+const EFFORTS = ['off', 'low', 'medium', 'high', 'max']
 
 /** One stored or configured level, or `undefined` when it names nothing. */
 function normalizeEffort(value) {
