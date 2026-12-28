@@ -178,13 +178,13 @@ function json(res, status, body) {
 }
 
 /**
- * Fallback guard for profiles that do not mount the host Connection service.
+ * Legacy guard for hosts before DSH 0.3 (0.2.x).
  *
- * The routes carry plan credits and can store API keys, so a page on another
- * origin must not reach them. The preferred check is the host's
- * `connection.requestRejection`, which also defends DNS rebinding and cross-site
- * requests; a bare loopback socket check cannot tell those apart. This remains
- * only as a last resort when no Connection service is available.
+ * DSH 0.3 authorizes every route before its handler runs and hands the admitted
+ * Peer to the handler. A 0.2.x host ignores `WebRoute.auth` and calls
+ * `handler(req, res)` only (no peer). These routes carry plan credits and can
+ * store API keys, so those hosts keep the old Connection check and its
+ * loopback fallback.
  */
 function requireLoopback(req, res) {
   const address = req.socket?.remoteAddress ?? ''
@@ -196,10 +196,10 @@ function requireLoopback(req, res) {
   return true
 }
 
-/** Host Connection service, or undefined on profiles that do not mount one. */
+/** Host Connection service exposing requestRejection (DSH 0.2.x), or undefined. */
 function connectionOf(ctx) {
   try {
-    // Hosts expose it either as a direct ctx property or as a cordis service.
+    // 0.2.x hosts expose it either as a direct ctx property or as a cordis service.
     const connection = Reflect.get(ctx, 'connection') ?? ctx.get?.('connection')
     return connection && typeof connection.requestRejection === 'function' ? connection : undefined
   } catch {
@@ -1125,19 +1125,29 @@ export function apply(ctx, config) {
       const disposer = ctx.webServer.register({
         kind: 'exact',
         path: route.path,
-        handler: async (req, res) => {
+        // The host owns route admission: `required` runs the active Connection's
+        // source and credential checks (webserver/authorize) and passes the
+        // admitted Peer to the handler. Without an authorization listener it is
+        // fail-closed (503). These routes carry plan credits and API keys.
+        auth: 'required',
+        handler: async (req, res, peer) => {
           if (req.method !== route.method) {
             json(res, 405, { error: `use ${route.method}` })
             return
           }
-          const connection = connectionOf(ctx)
-          if (connection) {
-            const rejection = connection.requestRejection(req)
-            if (rejection !== undefined) {
-              json(res, rejection, { error: rejection === 401 ? 'unauthorized' : 'forbidden' })
-              return
-            }
-          } else if (!requireLoopback(req, res)) return
+          // 0.3+ passes an admitted Peer (our policy is `required`), so the host
+          // already checked the request. A 0.2.x host ignores `auth` and passes
+          // only (req, res); keep the legacy guard for those hosts.
+          if (peer === undefined) {
+            const connection = connectionOf(ctx)
+            if (connection) {
+              const rejection = connection.requestRejection(req)
+              if (rejection !== undefined) {
+                json(res, rejection, { error: rejection === 401 ? 'unauthorized' : 'forbidden' })
+                return
+              }
+            } else if (!requireLoopback(req, res)) return
+          }
           try {
             const body = route.method === 'POST' ? await readBody(req) : {}
             const result = await route.handler(req, res, body)
